@@ -11,7 +11,7 @@
 					class="btn btn-success btn-sm" data-toggle="modal" data-target="#go_modal">Apply Now</button></p>
 		</div>
 	</div>
-	<div id="live-status" role="status" aria-live="polite" aria-atomic="true" style="display: none;"></div>
+	<div id="live-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 	<p>This tool will apply extra time to <strong>all existing</strong> quizzes/exams. For example, Suzy Johnson and
 		Stephen Smith both need Time and a Half. Select the students below and choose the appropriate amount of extra time
 		e.g., Time and a Half (1.5x). Selecting Normal (1x) will reset accommodations for those selected.</p>
@@ -39,6 +39,7 @@
 				<h4>Selected Students</h4>
 			</div>
 			<div id="selected_user_list" class="btn-group-vertical" aria-labelledby="selected_header">
+				<div class="no-select-notice">No students selected.<br/>Please select a student to continue.</div>
 			</div>
 			<button id="go_button" type="button" class="btn btn-success pull-left" disabled data-toggle="modal" aria-label="Cannot continue; no students are selected."
 				data-target="#go_modal"><span aria-hidden="true" class="glyphicon glyphicon-ok"></span> Continue</button>
@@ -71,6 +72,7 @@
 					or
 					<input id="percent_input" type="number" min="100" class="form-control" aria-label="Time Extension Percentage"> %
 
+					<p id="percent_warning" aria-live="polite" aria-atomic="true"></p>
 					<p>The following students will have <span id="modal_percent_added"></span>% of normal time on all
 						quizzes:</p>
 					<ul id="modal_selected_user_list" class="list-unstyled"></ul>
@@ -79,27 +81,27 @@
 				<div id="update_status" style="display: none;">
 					<!-- BELOW HERE -->
 					<div id="refresh">
-						<h4>Refreshing Quizzes</h4>
+						<h4 id="refresh-title" aria-labelledby="refresh-title">Refreshing Quizzes</h4>
 						<p class="status-perc">0%</p>
 						<div class="progress">
-							<div class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
+							<div id="refresh-progress" tabindex="0" aria-labelledby="refresh-status" class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
 								aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
 								<span class="sr-only">0% Complete</span>
 							</div>
 						</div>
-						<p class="status-msg">Not Started</p>
+						<p id="refresh-status" class="status-msg">Not Started</p>
 					</div>
 					<hr />
-					<div id="update">
-						<h4>Updating Quizzes</h4>
+					<div id="update" aria-labelledby="update-title">
+						<h4 id="update-title">Updating Quizzes</h4>
 						<p class="status-perc">0%</p>
 						<div class="progress">
-							<div class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
+							<div id="update-progress" tabindex="0" aria-labelledby="update-status" class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
 								aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
 								<span class="sr-only">0% Complete</span>
 							</div>
 						</div>
-						<p class="status-msg">Not Started</p>
+						<p id="update-status" class="status-msg">Not Started</p>
 					</div>
 					<!-- ABOVE HERE -->
 				</div>

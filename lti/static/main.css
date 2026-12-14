@@ -162,3 +162,24 @@ td {
 .btn-danger {
     background: #D4403A;
 }
+
+.no-select-notice {
+    text-align: center;
+    margin-top: 3rem;
+
+    &:has(+ .user) {
+        display: none;
+    }
+}
+
+input.invalid {
+    background-color: #D4403A20;
+    border: 1px dashed #D4403Aa0;
+}
+
+#percent_warning {
+    font-style: italic;
+    &:empty {
+        display: none;
+    }
+}
