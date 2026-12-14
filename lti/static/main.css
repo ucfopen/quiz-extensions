@@ -142,3 +142,23 @@ td {
     width: 100%;
     margin-inline: auto;
 }
+
+.btn-success {
+    background: #3A833A;
+    border-color: #2d5d2d;
+    &:hover {
+        background: #306E30
+    }
+}
+
+.btn-info {
+    background: #20809D;
+    border-color: #1a6982;
+    &:hover {
+        background: #1B6B83;
+    }
+}
+
+.btn-danger {
+    background: #D4403A;
+}
