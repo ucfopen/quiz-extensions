@@ -29,7 +29,7 @@
 				<form id="filter_form" class="form-inline">
 					<input type="text" id="filter_users" class="form-control" placeholder="Search by Name or ID...">
 					<button type="submit" id="filter_users_button" class="btn btn-info btn-sm"><span
-							class="glyphicon glyphicon-search"></span> Search</button>
+						aria-hidden="true" class="glyphicon glyphicon-search"></span> Search</button>
 				</form>
 			</div>
 		</div>
@@ -37,12 +37,12 @@
 			<div id="selected_header">
 				<h4>Selected Students</h4>
 			</div>
-			<div id="selected_user_list" class="btn-group-vertical">
+			<div id="selected_user_list" class="btn-group-vertical" aria-labelledby="selected_header">
 			</div>
 			<button id="go_button" type="button" class="btn btn-success pull-left" data-toggle="modal"
-				data-target="#go_modal"><span class="glyphicon glyphicon-ok"></span> Continue</button>
+				data-target="#go_modal"><span aria-hidden="true" class="glyphicon glyphicon-ok"></span> Continue</button>
 			<button id="clear_button" type="button" class="btn btn-danger pull-right"><span
-					class="glyphicon glyphicon-remove"></span> Clear</button>
+				aria-hidden="true" class="glyphicon glyphicon-remove"></span> Clear</button>
 		</div>
 	</div>
 </div>
