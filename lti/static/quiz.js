@@ -12,6 +12,9 @@ var refresh_interval_id = null;
 $("#user_list_div").on("click", ".user", function (e) {
 	e.preventDefault();
 
+	const username = $(this).children('.pull-left').first().text()
+	$("#live-status").html(`Selected ${username}.`)
+
 	var user_id = $(this).attr("data-user-id")
 	var is_duplicate = false;
 	$("#selected_user_list").children().each(function (index, selected_user) {
@@ -23,6 +26,8 @@ $("#user_list_div").on("click", ".user", function (e) {
 	if (!is_duplicate) {
 		var new_user_button = $(this).clone();
 		$("#selected_user_list").append(new_user_button);
+		$("#go_button").attr("disabled", false)
+		$("#go_button").attr("aria-label", "Continue")
 	}
 	$(this).prop("disabled", true);
 	checkIfEmpty();
@@ -30,12 +35,30 @@ $("#user_list_div").on("click", ".user", function (e) {
 
 $("#selected_user_list").on("click", ".user", function (e) {
 	var selected_user = $(this);
+	var was_keyboard_activated = e.originalEvent && e.originalEvent.detail === 0 && document.activeElement === this;
+	var selected_user_index = Array.prototype.indexOf.call(selected_user_list.children, this);
+
+	const username = $(this).children('.pull-left').first().text()
+	$("#live-status").html(`De-selected ${username}.`)
+
 	$("#user_list").children().each(function (index, user) {
 		if ($(user).attr("data-user-id") == selected_user.attr("data-user-id")) {
 			$(user).prop("disabled", false);
 		}
 	});
 	selected_user.detach();
+
+	var remaining_selected_users = selected_user_list.children;
+	if (remaining_selected_users.length > 0 && was_keyboard_activated) {
+		remaining_selected_users[Math.min(selected_user_index, remaining_selected_users.length - 1)].focus();
+	}
+	else {
+		$("#live-status").html('No more students are selected.')
+		document.getElementById("selected_user_list").focus()
+		$("#go_button").attr("disabled", true)
+		$("#go_button").attr("aria-label", "Cannot continue; no students are selected.")
+	}
+
 	checkIfEmpty();
 });
 
@@ -108,6 +131,8 @@ $("#submit_button").on("click", function (e) {
 	$("#submit_button").prop("disabled", true);
 	ajaxSend();
 });
+
+$("#go_modal").on("shown.bs.modal", () => document.getElementById("percent_select").focus())
 
 $("#go_modal").on("hidden.bs.modal", function (e) {
 	$("#percent_form").show();

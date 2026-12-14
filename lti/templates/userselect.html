@@ -11,6 +11,7 @@
 					class="btn btn-success btn-sm" data-toggle="modal" data-target="#go_modal">Apply Now</button></p>
 		</div>
 	</div>
+	<div id="live-status" role="status" aria-live="polite" aria-atomic="true" style="display: none;"></div>
 	<p>This tool will apply extra time to <strong>all existing</strong> quizzes/exams. For example, Suzy Johnson and
 		Stephen Smith both need Time and a Half. Select the students below and choose the appropriate amount of extra time
 		e.g., Time and a Half (1.5x). Selecting Normal (1x) will reset accommodations for those selected.</p>
@@ -39,7 +40,7 @@
 			</div>
 			<div id="selected_user_list" class="btn-group-vertical" aria-labelledby="selected_header">
 			</div>
-			<button id="go_button" type="button" class="btn btn-success pull-left" data-toggle="modal"
+			<button id="go_button" type="button" class="btn btn-success pull-left" disabled data-toggle="modal" aria-label="Cannot continue; no students are selected."
 				data-target="#go_modal"><span aria-hidden="true" class="glyphicon glyphicon-ok"></span> Continue</button>
 			<button id="clear_button" type="button" class="btn btn-danger pull-right"><span
 				aria-hidden="true" class="glyphicon glyphicon-remove"></span> Clear</button>
@@ -47,20 +48,20 @@
 	</div>
 </div>
 
-<div id="go_modal" class="modal fade" role="dialog" data-backdrop="static">
+<dia id="go_modal" class="modal fade" role="dialog" data-backdrop="static">
 	<div class="modal-dialog">
 
-		<div class="modal-content">
+		<div class="modal-content" aria-labelledby="extend-title">
 			<div class="modal-header">
 				<button type="button" id="close_x" class="close" data-dismiss="modal" aria-label="Close"><span
 						aria-hidden="true">&times;</span></button>
-				<h4 class="modal-title">Extend Time</h4>
+				<h4 id="extend-title" class="modal-title">Extend Time</h4>
 			</div>
 			<div class="modal-body text-center">
 				<div id="percent_form" class="form-inline">
 					<p>Choose a predetermined extension or set a custom extension represented by percentage. For
 						example, double time and a half would be 250%.</p>
-					<select id="percent_select" class="form-control">
+					<select id="percent_select" class="form-control" aria-label="Time Extension Multiplier">
 						<option value="100">Normal (1x)</option>
 						<option value="150" selected>Time and a Half (1.5x)</option>
 						<option value="200">Double (2x)</option>
@@ -68,7 +69,7 @@
 						<option value="400">Quadruple (4x)</option>
 					</select>
 					or
-					<input id="percent_input" type="number" min="100" class="form-control"> %
+					<input id="percent_input" type="number" min="100" class="form-control" aria-label="Time Extension Percentage"> %
 
 					<p>The following students will have <span id="modal_percent_added"></span>% of normal time on all
 						quizzes:</p>
