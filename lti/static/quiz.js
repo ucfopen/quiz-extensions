@@ -5,6 +5,7 @@ var missing_alert = document.getElementById("missing_alert");
 var modal_selected_user_list = document.getElementById("modal_selected_user_list");
 var update_status = document.getElementById("update_status");
 var results_div = document.getElementById("results");
+var go_modal = document.getElementById("go_modal");
 var i = 0;
 var update_interval_id = null;
 var refresh_interval_id = null;
@@ -76,13 +77,16 @@ $("#percent_input").on("input", function (e) {
 	$("#modal_percent_added").html(getPercent())
 });
 
-$("#apply_now").on("click", function (e) {
+$("#apply_now").on("click", function () {
+	prepareModal();
 	$("#percent_form").hide();
 	$(update_status).show();
 	$("#update").hide();
 	$("#submit_button").hide();
 	$("#close_button").prop("disabled", true);
 	$("#close_x").hide();
+	go_modal.showModal();
+	document.getElementById("refresh-progress").focus();
 
 	$.ajax({
 		type: "POST",
@@ -91,7 +95,6 @@ $("#apply_now").on("click", function (e) {
 		.done(function (data) {
 			var refresh_job_url = data["refresh_job_url"];
 			refresh_interval_id = setInterval(checkRefresh, 1000, refresh_job_url, true);
-			document.getElementById("refresh-progress").focus()
 		})
 		.fail(function (data) {
 			// TODO: handle error case
@@ -99,6 +102,7 @@ $("#apply_now").on("click", function (e) {
 });
 
 $("#go_button").on("click", function () {
+	prepareModal();
 	$("#modal_percent_added").html(getPercent())
 
 	modal_selected_user_list.innerHTML = "";
@@ -124,6 +128,8 @@ $("#go_button").on("click", function () {
 
 		modal_selected_user_list.appendChild(new_li);
 	}
+
+	go_modal.showModal();
 });
 
 $("#clear_button").on("click", function (e) {
@@ -135,15 +141,19 @@ $("#submit_button").on("click", function (e) {
 	ajaxSend();
 });
 
-$("#go_modal").on("shown.bs.modal", () => document.getElementById("percent_select").focus())
+$("#close_button, #close_x").on("click", function () {
+	go_modal.close();
+});
 
-$("#go_modal").on("hidden.bs.modal", function (e) {
+function prepareModal() {
+	// Keep the displayed content in place during the exit animation.
+	$("#modal-live-status").empty();
 	$("#percent_form").show();
 	$(update_status).hide();
 	$(results_div).hide();
 	$("#results_button").hide();
 	resetBars();
-});
+}
 
 $("#results_button").on("click", function (e) {
 	e.preventDefault();
@@ -190,7 +200,8 @@ function getPercent() {
 		$("#percent_select").prop("disabled", true);
 		if (perc_input >= 100) {
 			$("#percent_input").removeClass("invalid")
-			$("#percent_warning").html("")
+			$("#percent_warning").html("Extension percentage, must be greater than or equal to 100%")
+			$("#percent_warning").addClass("sr-only")
 
 			$("live-status").html(`${perc_input}% extended time.`)
 			return perc_input;
@@ -198,6 +209,7 @@ function getPercent() {
 		else {
 			$("#percent_input").addClass("invalid")
 			$("#percent_warning").html("You cannot extend by less than 100%.")
+			$("#percent_warning").removeClass("sr-only")
 
 			$("live-status").html(`${perc_input}% extended time. You cannot extend by less than 100%.`)
 			return $("#percent_select").val();
@@ -206,7 +218,8 @@ function getPercent() {
 	else {
 		$("#percent_select").prop("disabled", false);
 		$("#percent_input").removeClass("invalid")
-		$("#percent_warning").html("")
+		$("#percent_warning").html("Extension percentage, must be greater than or equal to 100%")
+		$("#percent_warning").addClass("sr-only")
 
 		$("live-status").html(`${perc_input}% extended time.`)
 		return $("#percent_select").val();
@@ -278,7 +291,7 @@ function checkRefresh(refresh_job_url, refresh_only) {
 				$("#close_button").prop("disabled", false);
 				$("#close_x").show();
 
-				$("#live-status").html("Refresh failed.")
+				$("#modal-live-status").html("Refresh failed.")
 			}
 			else if (data["status"] == "complete") {
 				prog_bar.addClass("progress-bar-success");
@@ -290,7 +303,7 @@ function checkRefresh(refresh_job_url, refresh_only) {
 					resetModal();
 				}
 
-				$("#live-status").html("Refresh complete. Starting update.")
+				$("#modal-live-status").html(refresh_only ? "Refresh complete." : "Refresh complete. Starting update.")
 			}
 
 			refresh_div.find(".status-msg").html(data["status_msg"]);
@@ -303,7 +316,7 @@ function checkRefresh(refresh_job_url, refresh_only) {
 			clearInterval(refresh_interval_id);
 			clearInterval(update_interval_id);
 
-			$("#live-status").html("Refresh failed.")
+			$("#modal-live-status").html("Refresh failed.")
 
 			refresh_div.find(".status-msg").html("<span style=\"color: #f00;\">Failed</span>");
 			resetModal();
@@ -346,7 +359,7 @@ function checkUpdate(update_job_url) {
 				clearInterval(update_interval_id);
 				update_div.find(".status-msg").attr("style", "color: #f00;");
 
-				$("#live-status").html("Update failed.")
+				$("#modal-live-status").html("Update failed.")
 
 				$("#close_button").prop("disabled", false);
 				$("#close_x").show();
@@ -362,7 +375,7 @@ function checkUpdate(update_job_url) {
 				resetModal();
 				$("#results_button").show();
 				document.getElementById("results_button").focus()
-				$("#live-status").html("Extension request complete.")
+				$("#modal-live-status").html("Extension request complete.")
 			}
 		})
 		.fail(function (data) {
@@ -374,7 +387,7 @@ function checkUpdate(update_job_url) {
 			prog_bar.find("span").text(percent.toString() + "% Complete");
 			update_div.find(".status-msg").html(data["status_msg"]);
 
-			$("#live-status").html("Update failed.")
+			$("#modal-live-status").html("Update failed.")
 
 			prog_bar.addClass("progress-bar-danger");
 			prog_bar.removeClass("progress-bar-info");

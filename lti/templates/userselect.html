@@ -8,7 +8,7 @@
 		<div id="missing_alert" class='alert extend_banner' role='alert' style="display: none;">
 			<a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
 			<p>Newly made quizzes are now available for extensions.&nbsp;&nbsp;&nbsp;&nbsp;<button id="apply_now" type="button"
-					class="btn btn-success btn-sm" data-toggle="modal" data-target="#go_modal">Apply Now</button></p>
+					class="btn btn-success btn-sm" aria-haspopup="dialog">Apply Now</button></p>
 		</div>
 	</div>
 	<div id="live-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
@@ -41,28 +41,28 @@
 			<div id="selected_user_list" class="btn-group-vertical" aria-labelledby="selected_header">
 				<div class="no-select-notice">No students selected.<br/>Please select a student to continue.</div>
 			</div>
-			<button id="go_button" type="button" class="btn btn-success pull-left" disabled data-toggle="modal" aria-label="Cannot continue; no students are selected."
-				data-target="#go_modal"><span aria-hidden="true" class="glyphicon glyphicon-ok"></span> Continue</button>
+			<button id="go_button" type="button" class="btn btn-success pull-left" disabled aria-haspopup="dialog" aria-label="Cannot continue; no students are selected.">
+				<span aria-hidden="true" class="glyphicon glyphicon-ok"></span> Continue</button>
 			<button id="clear_button" type="button" class="btn btn-danger pull-right"><span
 				aria-hidden="true" class="glyphicon glyphicon-remove"></span> Clear</button>
 		</div>
 	</div>
 </div>
 
-<dia id="go_modal" class="modal fade" role="dialog" data-backdrop="static">
-	<div class="modal-dialog">
-
-		<div class="modal-content" aria-labelledby="extend-title">
-			<div class="modal-header">
-				<button type="button" id="close_x" class="close" data-dismiss="modal" aria-label="Close"><span
-						aria-hidden="true">&times;</span></button>
-				<h4 id="extend-title" class="modal-title">Extend Time</h4>
-			</div>
-			<div class="modal-body text-center">
-				<div id="percent_form" class="form-inline">
-					<p>Choose a predetermined extension or set a custom extension represented by percentage. For
-						example, double time and a half would be 250%.</p>
-					<select id="percent_select" class="form-control" aria-label="Time Extension Multiplier">
+<dialog id="go_modal" aria-labelledby="extend-title">
+	<div class="modal-content">
+		<div class="modal-header">
+			<button type="button" id="close_x" class="close" aria-label="Close"><span
+					aria-hidden="true">&times;</span></button>
+			<h4 id="extend-title" class="modal-title">Extend Time</h4>
+		</div>
+		<div class="modal-body text-center">
+			<div id="modal-live-status" class="sr-only" aria-live="assertive" role="status" aria-atomic="true"></div>
+			<div id="percent_form" class="form-inline">
+				<p>Choose a predetermined extension or set a custom extension represented by percentage. For
+					example, double time and a half would be 250%.</p>
+				<div aria-label="Extension amount">
+					<select id="percent_select" class="form-control" aria-label="Time Extension Multiplier" autofocus>
 						<option value="100">Normal (1x)</option>
 						<option value="150" selected>Time and a Half (1.5x)</option>
 						<option value="200">Double (2x)</option>
@@ -70,58 +70,58 @@
 						<option value="400">Quadruple (4x)</option>
 					</select>
 					or
-					<input id="percent_input" type="number" min="100" class="form-control" aria-label="Time Extension Percentage"> %
-
-					<p id="percent_warning" aria-live="polite" aria-atomic="true"></p>
-					<p>The following students will have <span id="modal_percent_added"></span>% of normal time on all
-						quizzes:</p>
-					<ul id="modal_selected_user_list" class="list-unstyled"></ul>
+					<input id="percent_input" aria-labelledby="percent_warning" type="number" min="100" class="form-control"> %
 				</div>
 
-				<div id="update_status" style="display: none;">
-					<!-- BELOW HERE -->
-					<div id="refresh">
-						<h4 id="refresh-title" aria-labelledby="refresh-title">Refreshing Quizzes</h4>
-						<p class="status-perc">0%</p>
-						<div class="progress">
-							<div id="refresh-progress" tabindex="0" aria-labelledby="refresh-status" class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
-								aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
-								<span class="sr-only">0% Complete</span>
-							</div>
-						</div>
-						<p id="refresh-status" class="status-msg">Not Started</p>
-					</div>
-					<hr />
-					<div id="update" aria-labelledby="update-title">
-						<h4 id="update-title">Updating Quizzes</h4>
-						<p class="status-perc">0%</p>
-						<div class="progress">
-							<div id="update-progress" tabindex="0" aria-labelledby="update-status" class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
-								aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
-								<span class="sr-only">0% Complete</span>
-							</div>
-						</div>
-						<p id="update-status" class="status-msg">Not Started</p>
-					</div>
-					<!-- ABOVE HERE -->
-				</div>
-
-				<div id="results" style="display: none;">
-					<h4>Extension Results</h4>
-				</div>
-
+				<p id="percent_warning" aria-atomic="true" class="sr-only">Extension percentage, must be greater than or equal to 100%</p>
+				<p>The following students will have <span id="modal_percent_added"></span>% of normal time on all
+					quizzes:</p>
+				<ul id="modal_selected_user_list" class="list-unstyled"></ul>
 			</div>
-			<div class="modal-footer">
-				<button id="results_button" type="button" class="btn btn-info" style="display: none;"><span
-						aria-hidden="true" class="glyphicon glyphicon-list-alt"></span> View Results</button>
-				<button id="submit_button" type="button" class="btn btn-success"><span
-						aria-hidden="true" class="glyphicon glyphicon-ok"></span> Submit</button>
-				<button id="close_button" type="button" class="btn btn-danger" data-dismiss="modal"><span
-						aria-hidden="true" class="glyphicon glyphicon-remove"></span> Close</button>
+
+			<div id="update_status" style="display: none;">
+				<!-- BELOW HERE -->
+				<div id="refresh">
+					<h4 id="refresh-title" aria-labelledby="refresh-title">Refreshing Quizzes</h4>
+					<p class="status-perc">0%</p>
+					<div class="progress">
+						<div id="refresh-progress" tabindex="0" aria-labelledby="refresh-status" class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
+							aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
+							<span class="sr-only">0% Complete</span>
+						</div>
+					</div>
+					<p id="refresh-status" class="status-msg">Not Started</p>
+				</div>
+				<hr />
+				<div id="update" aria-labelledby="update-title">
+					<h4 id="update-title">Updating Quizzes</h4>
+					<p class="status-perc">0%</p>
+					<div class="progress">
+						<div id="update-progress" tabindex="0" aria-labelledby="update-status" class="progress-bar progress-bar-info progress-bar-striped" role="progressbar"
+							aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
+							<span class="sr-only">0% Complete</span>
+						</div>
+					</div>
+					<p id="update-status" class="status-msg">Not Started</p>
+				</div>
+				<!-- ABOVE HERE -->
 			</div>
+
+			<div id="results" style="display: none;">
+				<h4>Extension Results</h4>
+			</div>
+
+		</div>
+		<div class="modal-footer">
+			<button id="results_button" type="button" class="btn btn-info" style="display: none;"><span
+					aria-hidden="true" class="glyphicon glyphicon-list-alt"></span> View Results</button>
+			<button id="submit_button" type="button" class="btn btn-success"><span
+					aria-hidden="true" class="glyphicon glyphicon-ok"></span> Submit</button>
+			<button id="close_button" type="button" class="btn btn-danger"><span
+					aria-hidden="true" class="glyphicon glyphicon-remove"></span> Close</button>
 		</div>
 	</div>
-</div>
+</dialog>
 <script type="text/javascript">
 	var course_id = {{ course_id }};
 	var filter_url = "{{ url_for('filter', course_id=course_id) }}";
