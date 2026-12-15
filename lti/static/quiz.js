@@ -5,24 +5,16 @@ var missing_alert = document.getElementById("missing_alert");
 var modal_selected_user_list = document.getElementById("modal_selected_user_list");
 var update_status = document.getElementById("update_status");
 var results_div = document.getElementById("results");
-var new_modal = document.getElementById("new_modal");
-var new_banner = document.getElementById("new_banner");
+var go_modal = document.getElementById("go_modal");
 var i = 0;
 var update_interval_id = null;
 var refresh_interval_id = null;
 
-$("#new_banner").on("closed.bs.alert", function () {
-	document.cookie = "banner_closed=true"
-	new_modal.style.display = "none"
-});
-
-$("#new_modal").on("click", (e) => {
-	document.cookie = "banner_closed=true"
-	new_modal.style.display = "none"
-})
-
 $("#user_list_div").on("click", ".user", function (e) {
 	e.preventDefault();
+
+	const username = $(this).children('.pull-left').first().text()
+	$("#live-status").html(`Selected ${username}.`)
 
 	var user_id = $(this).attr("data-user-id")
 	var is_duplicate = false;
@@ -35,6 +27,8 @@ $("#user_list_div").on("click", ".user", function (e) {
 	if (!is_duplicate) {
 		var new_user_button = $(this).clone();
 		$("#selected_user_list").append(new_user_button);
+		$("#go_button").attr("disabled", false)
+		$("#go_button").attr("aria-label", "Continue")
 	}
 	$(this).prop("disabled", true);
 	checkIfEmpty();
@@ -42,12 +36,30 @@ $("#user_list_div").on("click", ".user", function (e) {
 
 $("#selected_user_list").on("click", ".user", function (e) {
 	var selected_user = $(this);
+	var was_keyboard_activated = e.originalEvent && e.originalEvent.detail === 0 && document.activeElement === this;
+	var selected_user_index = Array.prototype.indexOf.call(selected_user_list.children, this);
+
+	const username = $(this).children('.pull-left').first().text()
+	$("#live-status").html(`De-selected ${username}.`)
+
 	$("#user_list").children().each(function (index, user) {
 		if ($(user).attr("data-user-id") == selected_user.attr("data-user-id")) {
 			$(user).prop("disabled", false);
 		}
 	});
 	selected_user.detach();
+
+	var remaining_selected_users = selected_user_list.children;
+	if (remaining_selected_users.length > 1 && was_keyboard_activated) {
+		remaining_selected_users[Math.min(selected_user_index, remaining_selected_users.length - 1)].focus();
+	}
+	else {
+		$("#live-status").html('No more students are selected.')
+		document.getElementById("selected_user_list").focus()
+		$("#go_button").attr("disabled", true)
+		$("#go_button").attr("aria-label", "Cannot continue; no students are selected.")
+	}
+
 	checkIfEmpty();
 });
 
@@ -65,13 +77,16 @@ $("#percent_input").on("input", function (e) {
 	$("#modal_percent_added").html(getPercent())
 });
 
-$("#apply_now").on("click", function (e) {
+$("#apply_now").on("click", function () {
+	prepareModal();
 	$("#percent_form").hide();
 	$(update_status).show();
 	$("#update").hide();
 	$("#submit_button").hide();
 	$("#close_button").prop("disabled", true);
 	$("#close_x").hide();
+	go_modal.showModal();
+	document.getElementById("refresh-progress").focus();
 
 	$.ajax({
 		type: "POST",
@@ -87,6 +102,7 @@ $("#apply_now").on("click", function (e) {
 });
 
 $("#go_button").on("click", function () {
+	prepareModal();
 	$("#modal_percent_added").html(getPercent())
 
 	modal_selected_user_list.innerHTML = "";
@@ -102,6 +118,8 @@ $("#go_button").on("click", function () {
 
 	for (i = 0; i < num_selected_users; i++) {
 		var user_id = selected_user_list.children[i].getAttribute("data-user-id");
+		if (!user_id) continue
+
 		var user_name = $(selected_user_list.children[i]).text();
 
 		var new_li = document.createElement("LI");
@@ -110,6 +128,8 @@ $("#go_button").on("click", function () {
 
 		modal_selected_user_list.appendChild(new_li);
 	}
+
+	go_modal.showModal();
 });
 
 $("#clear_button").on("click", function (e) {
@@ -121,13 +141,19 @@ $("#submit_button").on("click", function (e) {
 	ajaxSend();
 });
 
-$("#go_modal").on("hidden.bs.modal", function (e) {
+$("#close_button, #close_x").on("click", function () {
+	go_modal.close();
+});
+
+function prepareModal() {
+	// Keep the displayed content in place during the exit animation.
+	$("#modal-live-status").empty();
 	$("#percent_form").show();
 	$(update_status).hide();
 	$(results_div).hide();
 	$("#results_button").hide();
 	resetBars();
-});
+}
 
 $("#results_button").on("click", function (e) {
 	e.preventDefault();
@@ -141,8 +167,8 @@ $("#results_button").on("click", function (e) {
 function clearSelectedStudents() {
 	var num_selected_users = selected_user_list.children.length;
 
-	while (selected_user_list.children.length > 0) {
-		selected_user_list.children[0].click();
+	while (selected_user_list.children.length > 1) {
+		selected_user_list.children[1].click();
 	}
 }
 
@@ -173,14 +199,29 @@ function getPercent() {
 	if (perc_input !== null && perc_input !== "") {
 		$("#percent_select").prop("disabled", true);
 		if (perc_input >= 100) {
+			$("#percent_input").removeClass("invalid")
+			$("#percent_warning").html("Extension percentage, must be greater than or equal to 100%")
+			$("#percent_warning").addClass("sr-only")
+
+			$("live-status").html(`${perc_input}% extended time.`)
 			return perc_input;
 		}
 		else {
+			$("#percent_input").addClass("invalid")
+			$("#percent_warning").html("You cannot extend by less than 100%.")
+			$("#percent_warning").removeClass("sr-only")
+
+			$("live-status").html(`${perc_input}% extended time. You cannot extend by less than 100%.`)
 			return $("#percent_select").val();
 		}
 	}
 	else {
 		$("#percent_select").prop("disabled", false);
+		$("#percent_input").removeClass("invalid")
+		$("#percent_warning").html("Extension percentage, must be greater than or equal to 100%")
+		$("#percent_warning").addClass("sr-only")
+
+		$("live-status").html(`${perc_input}% extended time.`)
 		return $("#percent_select").val();
 	}
 }
@@ -196,7 +237,8 @@ function ajaxSend() {
 
 	for (i = 0; i < selected_users.length; i++) {
 		var user_id = selected_users[i].getAttribute("data-user-id");
-		users_percent_obj.user_ids.push(user_id);
+
+		if (user_id) users_percent_obj.user_ids.push(user_id);
 	}
 	$.ajax({
 		type: "POST",
@@ -213,6 +255,7 @@ function ajaxSend() {
 
 			refresh_interval_id = setInterval(checkRefresh, 1000, refresh_job_url, false);
 			update_interval_id = setInterval(checkUpdate, 1000, update_job_url);
+			document.getElementById("refresh-progress").focus()
 		})
 		.fail(function (data) {
 			$(update_status).html("<p>Encountered an error. Status " + data["status"] + "</p>");
@@ -247,6 +290,8 @@ function checkRefresh(refresh_job_url, refresh_only) {
 
 				$("#close_button").prop("disabled", false);
 				$("#close_x").show();
+
+				$("#modal-live-status").html("Refresh failed.")
 			}
 			else if (data["status"] == "complete") {
 				prog_bar.addClass("progress-bar-success");
@@ -257,6 +302,8 @@ function checkRefresh(refresh_job_url, refresh_only) {
 				if (refresh_only === true) {
 					resetModal();
 				}
+
+				$("#modal-live-status").html(refresh_only ? "Refresh complete." : "Refresh complete. Starting update.")
 			}
 
 			refresh_div.find(".status-msg").html(data["status_msg"]);
@@ -268,6 +315,8 @@ function checkRefresh(refresh_job_url, refresh_only) {
 			prog_bar.removeClass("progress-bar-info");
 			clearInterval(refresh_interval_id);
 			clearInterval(update_interval_id);
+
+			$("#modal-live-status").html("Refresh failed.")
 
 			refresh_div.find(".status-msg").html("<span style=\"color: #f00;\">Failed</span>");
 			resetModal();
@@ -310,6 +359,8 @@ function checkUpdate(update_job_url) {
 				clearInterval(update_interval_id);
 				update_div.find(".status-msg").attr("style", "color: #f00;");
 
+				$("#modal-live-status").html("Update failed.")
+
 				$("#close_button").prop("disabled", false);
 				$("#close_x").show();
 			}
@@ -323,6 +374,8 @@ function checkUpdate(update_job_url) {
 
 				resetModal();
 				$("#results_button").show();
+				document.getElementById("results_button").focus()
+				$("#modal-live-status").html("Extension request complete.")
 			}
 		})
 		.fail(function (data) {
@@ -333,6 +386,8 @@ function checkUpdate(update_job_url) {
 			prog_bar.attr("style", "width: " + percent.toString() + "%;");
 			prog_bar.find("span").text(percent.toString() + "% Complete");
 			update_div.find(".status-msg").html(data["status_msg"]);
+
+			$("#modal-live-status").html("Update failed.")
 
 			prog_bar.addClass("progress-bar-danger");
 			prog_bar.removeClass("progress-bar-info");
@@ -472,11 +527,6 @@ function ajax_check_missing_and_stale_quizzes(course_id) {
 }
 
 function load_func() {
-	
-	// check if the new quiz banner has been closed already
-	if(!document.cookie.split(";").some((item) => item.trim().startsWith("banner_closed="))) {
-		new_modal.style.display = ""
-	}
 
 	// load initial user list
 	ajaxFilter("", update_user_list);

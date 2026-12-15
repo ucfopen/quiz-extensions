@@ -28,6 +28,79 @@ body {
     display: block;
 }
 
+#go_modal {
+    width: calc(100% - 20px);
+    max-width: 600px;
+    max-height: calc(100% - 20px);
+    margin: 10px auto;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    color: inherit;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .5);
+
+    .modal-content {
+        border: 1px solid rgba(0, 0, 0, .5);
+    }
+}
+
+#go_modal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+        /* Keep the native dialog in the top layer until its exit transition finishes. */
+        #go_modal {
+            opacity: 0;
+            transform: translateY(-25%);
+            transition: opacity 150ms linear, transform 300ms ease-out,
+                display 300ms allow-discrete, overlay 300ms allow-discrete;
+        }
+
+        #go_modal[open] {
+            opacity: 1;
+            transform: none;
+        }
+
+        #go_modal::backdrop {
+            background: transparent;
+            transition: background-color 150ms linear,
+                display 300ms allow-discrete, overlay 300ms allow-discrete;
+        }
+
+        #go_modal[open]::backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        #go_modal:not([open]), #go_modal:not([open])::backdrop {
+            pointer-events: none;
+        }
+
+        @starting-style {
+            #go_modal[open] {
+                opacity: 0;
+                transform: translateY(-25%);
+            }
+
+            #go_modal[open]::backdrop {
+                background-color: transparent;
+            }
+        }
+    }
+}
+
+body:has(#go_modal[open]) {
+    overflow: hidden;
+}
+
+@media (min-width: 768px) {
+    #go_modal {
+        max-height: calc(100% - 60px);
+        margin-block: 30px;
+    }
+}
+
 #form_div, #selected_header, #avaliable_header {
     width: 100%;
     height: 35px;
@@ -110,38 +183,6 @@ td {
     justify-content: space-between;
 }
 
-#new_modal {
-    width: 100vw;
-    height: 100vh;
-    position: fixed;
-    display: flex;
-    background: #00000033;
-    top: 0;
-    left: 0;
-    z-index: 100;
-}
-
-.new_banner {
-    padding: 24px;
-    width: 50vw;
-    text-align: left;
-    background-color: #e4f4fa;
-    border-left: solid;
-    border-top: none;
-    border-right: none;
-    border-bottom: none;
-    border-width: 4px;
-    border-color: #4ec4ff;
-    border-radius: 8px;
-    margin: auto;
-    line-height: 24px;
-}
-
-.new_banner h3 {
-    margin: 0;
-    margin-bottom: 8px;
-}
-
 .extend_banner {
     padding: 12px;
     margin-bottom: 12px;
@@ -173,4 +214,45 @@ td {
     border-radius: 4px;
     width: 100%;
     margin-inline: auto;
+}
+
+.btn-success {
+    background: #3A833A;
+    border-color: #2d5d2d;
+    &:hover {
+        background: #306E30
+    }
+}
+
+.btn-info {
+    background: #20809D;
+    border-color: #1a6982;
+    &:hover {
+        background: #1B6B83;
+    }
+}
+
+.btn-danger {
+    background: #D4403A;
+}
+
+.no-select-notice {
+    text-align: center;
+    margin-top: 3rem;
+
+    &:has(+ .user) {
+        display: none;
+    }
+}
+
+input.invalid {
+    background-color: #D4403A20;
+    border: 1px dashed #D4403Aa0;
+}
+
+#percent_warning {
+    font-style: italic;
+    &:empty {
+        display: none;
+    }
 }
